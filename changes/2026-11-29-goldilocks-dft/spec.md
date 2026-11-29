@@ -140,6 +140,10 @@ frozen and lives in another repository, so the departure is recorded here.
 Whether goldilocks-dft keeps goldilocks-core's 0.3.x HTTP API (row 1) is decided separately (see Open).
 
 **Reason.** Owner's calls (2026-11-29), from options that Claude laid out. No reason recorded.
+- **How the answers came.** In the first round the owner chose to write the code anew. The same round asked which
+  commit to carry and how to review carried files, and there the owner chose core main `a6d4c19` and "review the
+  script, with CI re-running it". Claude pointed out that a rewrite carries no files and has no script, and asked
+  four more questions; the owner's answers to those are parts 2 to 5.
 - **Parts 1 to 3:** the owner chose against Claude's recommendations (see Rejected).
 - **Parts 4 and 5:** the owner chose Claude's recommendations. Claude's reasons, given with those options:
   - part 4: the published models were trained on goldilocks-ml's features. Features computed by new code must match
