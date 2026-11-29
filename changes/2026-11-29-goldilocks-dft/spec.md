@@ -294,6 +294,147 @@ that 0.3.x already solved.
 **Overturns** nothing in this repository. In the Workbench plan, row 1's "keep the 0.3.x HTTP API" now applies to
 goldilocks-core 0.3.3 only; the Workbench's own session records that in its plan.
 
+## D9. The first release, 0.1.0, is aimed at the Workbench's M9 (2026-11-29)
+
+**Decision.**
+1. **What 0.1.0 covers.** goldilocks-dft 0.1.0 is aimed at the Workbench's M9. It covers Quantum ESPRESSO through
+   the new API (D8), with:
+   - row 2, the parameter tables shaped for aiida-quantumespresso;
+   - the other rows that M6 to M9 wait on: rows 4, 5 to 9, 11 (its warning) and 15.
+2. **The pin.** The Workbench moves its pin from goldilocks-core 0.3.3 to goldilocks-dft before M9. When exactly is
+   for its plan, which its own session edits.
+3. **Until then,** the Workbench's rows 2 to 20 take their "If late" column. At M6 that means:
+   - row 5: the model sets no values, and the user edits values as human values;
+   - row 6: the card shows `source` and `source_note`.
+
+   Ada's A-1 to A-3 keep their fallback likewise: Ada pins goldilocks-core 0.3.3.
+
+**Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded. Claude's reasons, given with
+the option:
+- With the rewrite (D4), M9 is a realistic target.
+- Row 2 is the first hard blocker: its fallback cannot carry phonons, DOS, band paths or +U (spike S3).
+- Rows 5 and 6 have fallbacks that work.
+
+**Rejected.** The owner did not choose these; no reason recorded.
+- *Aim at M6.* 0.1.0 would cover the engine, the API, LLM values and rule IDs by M6, and 0.2.0 would add row 2 before
+  M9. It is the fastest for the Workbench and the tightest for a rewrite.
+- *Keep the Workbench plan's M20.* M9's phonon and +U parts would wait until M20.
+
+**Known costs** (Claude's):
+- M6 to M8 run on their fallbacks: no values set by the model, plain source notes, and repairs that stop at the
+  plugins' handlers.
+- Ada's first version submits goldilocks-core 0.3.3 bundles.
+
+**Revisit if** M9 arrives before 0.1.0 is ready, or the Workbench's M6 needs values set by the model that the
+fallback cannot give.
+
+**Overturns** nothing in this repository. In the Workbench plan, row 21 places "the rename, the ML merge, a PyPI
+package" at M20, with "keep the goldilocks-core pin" if late. That now comes before M9, and the Workbench's own
+session records it.
+
+## D10. The mMACE ranking of magnetic orderings stays in goldilocks-dft, as advice (2026-11-29)
+
+**Decision.**
+1. **It stays.** goldilocks-dft keeps ranking magnetic orderings by relaxing their magnetic moments on mMACE, written
+   anew (D4).
+2. **Advice only.** The ranking is advice on which orderings to compute first. It is not a calculation in a plan,
+   and it enters neither AiiDA's record nor a result.
+3. **Claude's reading with D43 and D7.** When a Workbench plan ranks orderings as a step (D7's step 4), that step is
+   an MLIP calculation through aiida-mlip. goldilocks-dft's ranking can inform which orderings the plan includes,
+   but it is not the plan's ranking.
+
+**Reason.** Owner's call (2026-11-29), against Claude's recommendation (see Rejected). No reason recorded.
+
+**Facts** (checked 2026-11-29):
+- **What core does.** goldilocks-core's ranking relaxes "every candidate's magnetic moments on a frozen mMACE
+  potential energy surface ... and rank[s] them by energy per atom" (`advisors/magnetic_ordering_ml.py:1-13` at
+  `a6d4c19`). "A ranking takes minutes and rankings run one at a time", each on a worker process of its own
+  (`server/ranking_jobs.py:1-14`).
+- **What the Workbench's records say:**
+  - owner's decision 5: "goldilocks-dft generates parameters; it does not execute";
+  - workbench D37 (amended): "MLIP is managed by the Workbench";
+  - workbench D43: MLIP calculations run through aiida-mlip;
+  - workbench D7's step 4: "Rank them with an MLIP."
+
+**Rejected.** *Move the ranking to the Workbench* (Claude's recommendation). goldilocks-dft would only enumerate
+orderings and give each one's settings and moments, and the ranking would be a Workbench MLIP step through
+aiida-mlip. The owner did not choose it; no reason recorded.
+
+**Known costs** (Claude's):
+- goldilocks-dft runs an MLIP relaxation that takes minutes. Its server needs worker processes and a job queue, as
+  core's does, and its environment needs mMACE and torch (D12).
+- It sits uneasily with "it does not execute" in owner's decision 5. Part 2 keeps the ranking out of plans and
+  records.
+
+**Revisit if** the Workbench needs the ranking as a recorded step (it then runs through aiida-mlip, workbench D43),
+or users take the advice for a result.
+
+**Overturns** no recorded decision. It answers the intent's question of what "runs nothing" covers for the ranking:
+an MLIP ranking given as advice stays in goldilocks-dft.
+
+## D11. goldilocks-dft keeps writing the bundle and submit.sh that Ada submits (2026-11-29)
+
+**Decision.** goldilocks-dft writes the bundle that Ada submits and returns it as data:
+- the input files;
+- `submit.sh`;
+- the manifest, with a sha256 for each file;
+- the `job` record;
+- the SCARF HPC profile it rests on (A-1 to A-3).
+
+Writing a script is not running it: Ada submits it (ada D5.5).
+
+**Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded. Claude's reasons, given with
+the option:
+- ada D5.5 and the Workbench's rule 6 (no native input files written there; every DFT setting through goldilocks-dft)
+  both assume that goldilocks-dft writes it.
+- Writing a script is not running it.
+
+**Rejected.** *Move `submit.sh` to Ada,* built from goldilocks-dft's parameters. It would need new Workbench records
+overturning ada D5.5 and the Workbench's rule 6. The owner did not choose it; no reason recorded.
+
+**Revisit if** Ada needs scripts for clusters or schedulers that goldilocks-dft's profiles cannot describe.
+
+**Overturns** no recorded decision. It answers the intent's question of what "runs nothing" covers for the bundle.
+The bundle's manifest is designed anew with the API (D8).
+
+## D12. ML inference is in the base install; training is not in the first version (2026-11-29)
+
+**Decision.**
+1. **Base install.** goldilocks-dft's ML inference, written anew (D4), is part of its base install. torch and the
+   other ML dependencies are always installed, so a given version always gives the same answer.
+2. **No training yet.** The first version serves the five published models only. Training and retraining come
+   later, in a change of their own, for example with D16's rule studies.
+
+**Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded. Claude's reasons, given with
+the option:
+- With an extra, one version would give ml values or heuristic values depending on what is installed.
+- Serving the published models needs no training code.
+
+**Facts:**
+- **Size** (from the scout reports of 2026-11-29, not measured again). The ML stack adds about 184 MB of wheels on
+  macOS, of which torch is about 111 MB, and the default asset install downloads about 275 MB of model files.
+- **The first launch.** Workbench D21 already says the first launch "takes a while (torch and MLIP models are
+  large)".
+- **The pins** (checked 2026-11-29). goldilocks-ml pins `scikit-learn==1.7.2`, `torch==2.13.0` and
+  `mace-torch[magnetic]==0.3.17` (`pyproject.toml:39-52` at `057748b`).
+- **Why scikit-learn stays at 1.7.2.** The published QRF95 and k-index forests are pickles made with scikit-learn
+  1.7.2, and "scikit-learn does not support loading a pickle across versions". Moving on "needs a sklearn-quantile
+  release that supports it and retrained, republished forests" (stfc/goldilocks-ml#89).
+
+**Rejected.** The owner did not choose these; no reason recorded.
+- *Inference behind an `[ml]` extra.* The install would be lighter, but answers would depend on what is installed.
+- *Inference and training both.* The training code would be written anew too, which is much more work for the first
+  version.
+
+**Known costs** (Claude's):
+- Every install carries torch, Ada's VMs and any shared service included.
+- goldilocks-dft has to load the scikit-learn 1.7.2 pickles, so it pins scikit-learn as goldilocks-ml does, until
+  the forests are retrained and published again.
+- Retraining a model needs goldilocks-ml's frozen training code, or the later change.
+
+**Revisit if** the install's size blocks a deployment (Ada's VMs, say), or a model must be retrained before the
+training change exists.
+
 ## Concerns
 
 - **goldilocks-core can no longer be released** (intent, Problem). Its release workflow runs only in
@@ -305,17 +446,19 @@ goldilocks-core 0.3.3 only; the Workbench's own session records that in its plan
   the Workbench needs rows 5 and 6 at M6 and row 2 at M9. The plan has to order the work by those needs.
 - **The PyPI name (D6).** Registering goldilocks-dft's PyPI publisher is the owner's (v4-process D5, D6). Until it
   is registered, someone else can take the name.
-- **Edits waiting in the Workbench plan.** Two need its own session:
+- **Edits waiting in the Workbench plan.** These need its own session:
   - D4: its owner's decision 23 reads goldilocks-ml's code as "carried in rather than moved".
   - D8: its row 1 and its carried client.
+  - D9: row 21, and when its pin moves (before M9).
+  - D10, for its information: goldilocks-dft's ranking is advice, and a plan's ranking step runs through aiida-mlip.
+- **"Runs nothing" (D10, D11).** goldilocks-dft writes scripts and runs an MLIP ranking as advice, but no
+  calculation that enters a plan or AiiDA's record.
 
 ## Open
 
 The intent's open questions, taken one at a time:
 
-- a release the Workbench can pin, and from when;
-- what "runs nothing" covers: the mMACE ranking of magnetic orderings, and the bundle and `submit.sh` for Ada;
-- the ML merge: a base dependency or an extra, the training code, and how weights are fetched, pinned and hosted;
+- how the ML weights are fetched, pinned and hosted (PSDI today);
 - the GUI: when it comes, how it is built, and its visual check;
 - the four codes: what each needs (rows 10 to 18), and in what order inside the first version;
 - changing the rules under workbench D44, for #305 and for the three new codes' first rules;
