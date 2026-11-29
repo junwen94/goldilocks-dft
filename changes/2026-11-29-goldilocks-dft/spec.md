@@ -40,8 +40,9 @@ References. In this spec a bare "D*n*" is a decision of this spec.
   - "The Workbench plan" is its `changes/2026-11-25-workbench/plan.md`. "Row *n*" is a row of that plan's section
     "goldilocks-dft dependencies", and "A-*n*" a row of the ada plan's.
 - **Commits.** The Workbench is cited at `f8e0edc` unless `2d3d827` (with owner's decision 23) is named.
-  junwen94/goldilocks-workbench#35 (open) holds its owner's decisions 26 and 27, which record this spec's
-  consequences there.
+  junwen94/goldilocks-workbench#35 (merged 2026-11-29, `1abe961`) holds its owner's decisions 26 and 27, which
+  record this spec's consequences there. A follow-up (owner's decisions 28 and 29, branch
+  `workbench/dft-ranking-overturn`) records D10's partial overturn and #24's items.
 
 ## D1. These records live in goldilocks-dft, and goldilocks-core and goldilocks-ml are frozen (2026-11-29)
 
@@ -268,7 +269,8 @@ predictions cannot be reproduced on canonical inputs, or rebuilt data cannot be 
   - the Workbench plan's owner's decision 23;
   - row 21 at `2d3d827`.
 
-  Those were Claude's readings, and they no longer describe how the code comes.
+  Those were Claude's readings, and they no longer describe how the code comes. junwen94/goldilocks-workbench#35
+  corrected decision 23's reading (in decision 27) and row 21 ("a new package written anew").
 
 ## D5. The work happens in the fork, junwen94/goldilocks-dft (2026-11-29)
 
@@ -499,7 +501,7 @@ or users take the advice for a result.
 - **The intent's "Plain data" constraint,** here (see Supersedes, above).
 
 Both decisions still hold for everything else, on the owner's calls (no reasons recorded). The Workbench's own session
-records the overturning in its records.
+records the overturning as its owner's decision 28, in a follow-up to junwen94/goldilocks-workbench#35.
 
 ## D11. goldilocks-dft keeps writing the bundle and submit.sh that Ada submits (2026-11-29)
 
@@ -875,15 +877,14 @@ or another deployment shares one goldilocks-dft among users.
 - **The PyPI name (D6).** Registering goldilocks-dft's PyPI publisher is the owner's (v4-process D5, D6). Until it
   is registered, someone else can take the name.
 - **The Workbench's records.**
-  - **Recorded.** junwen94/goldilocks-workbench#35 (open) records D13 (owner's decision 26), and D4's reading, D6,
-    D8 and D9 (owner's decision 27).
-  - **Still to send to its session:**
-    - D10's partial overturn of decision 5 and workbench D37 (amended); #35 reads decision 5 in a narrower sense
-      instead;
-    - row 21's wording at `2d3d827` ("goldilocks-ml's code carried in");
-    - #24's two items now in 0.1.0 (D9), so that #24 can close;
-    - for information: D11 (A-2, A-3 and risk 6 tied to goldilocks-core 0.3.3's bundle until the pin moves), D12
-      (three models, and the "installing" error), D17 and D19.
+  - **Recorded.** junwen94/goldilocks-workbench#35 (merged) records D13 (owner's decision 26), and D4's reading,
+    D6, D8 and D9 (owner's decision 27), with row 21 corrected.
+  - **In a follow-up** (branch `workbench/dft-ranking-overturn`, not yet merged):
+    - D10's partial overturn of decision 5 and workbench D37 (amended), as owner's decision 28; it replaces
+      decision 27's narrower reading of decision 5;
+    - #24's two items in 0.1.0 (D9), as owner's decision 29, closing #24.
+  - **Sent for information:** D11 (A-2, A-3 and risk 6 tied to goldilocks-core 0.3.3's bundle until the pin
+    moves), D12 (three models, and the "installing" error), D17 and D19.
 - **A shared service (D19).** The first version runs for one user. A shared deployment, for Ada or anyone else,
   needs authentication that the first version does not have. One ranking queue would serve every user (D10).
 
