@@ -1,4 +1,5 @@
 # Intent: goldilocks-dft, the successor of goldilocks-core
+Superseded by changes/2026-11-29-goldilocks-dft/spec.md
 
 Author: Junwen Yin (owner), written down with Claude. Size: large (D8). Status: draft.
 Date: 2026-11-29.
