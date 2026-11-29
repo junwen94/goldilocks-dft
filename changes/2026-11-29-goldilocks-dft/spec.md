@@ -195,6 +195,105 @@ predictions cannot be reproduced, or rebuilt data cannot be reconciled with its 
 - **Workbench D18.4 still holds,** on the owner's call (no reason recorded). goldilocks-ml is no longer a separate
   dependency, and its ML lives in goldilocks-dft, now written anew.
 
+## D5. The work happens in the fork, junwen94/goldilocks-dft (2026-11-29)
+
+**Decision.** Branches, PRs and issues live in the fork junwen94/goldilocks-dft. How `main` reaches
+ddmms/goldilocks-dft is the owner's call, as for the Workbench.
+
+**Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded. Claude's reasons, given with
+the option:
+- It is how the Workbench works (the Workbench plan's header).
+- Pushes go to the fork, where secret scanning and push protection are on, which fits D3.
+
+**Rejected.** *Branches and PRs directly on ddmms/goldilocks-dft.* That would meet D3's revisit condition, since
+ddmms/goldilocks-dft has no server-side scanning. The owner did not choose it; no reason recorded.
+
+**Revisit if** others contribute to goldilocks-dft and need to open PRs against ddmms/goldilocks-dft, or the fork and
+ddmms/goldilocks-dft drift apart.
+
+## D6. The package is goldilocks-dft, imported as goldilocks_dft, with the command goldilocks-dft (2026-11-29)
+
+**Decision.** The distribution is `goldilocks-dft` on PyPI, the import name is `goldilocks_dft`, and the
+command-line program is `goldilocks-dft`.
+
+**Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded. Claude's reasons, given with
+the option:
+- The Workbench's import check already names `goldilocks_dft`.
+- A command of its own does not clash with goldilocks-core's `goldilocks`. goldilocks-core stays published, and the
+  live website's image still runs it.
+
+**Facts** (checked 2026-11-29):
+- `goldilocks-dft` is not on PyPI: `https://pypi.org/pypi/goldilocks-dft/json` returns 404.
+- goldilocks-core installs the command `goldilocks` (`pyproject.toml:55-56` at `a6d4c19`).
+- The Workbench forbids importing `goldilocks_dft` and `goldilocks_core`, since it reaches goldilocks-dft over HTTP
+  only (`tools/checks/import_boundary.py:33-36` at `f8e0edc`).
+- The PyPI name `goldilocks` belongs to an unrelated genomics package (samstudio8/goldilocks).
+
+**Rejected.** *Keep the command `goldilocks`,* for goldilocks-core users' habit (`goldilocks serve http`). Two
+packages installed together would then claim the same command. The owner did not choose it; no reason recorded.
+
+**Revisit if** the PyPI name is taken before the first release, or users ask for the old command.
+
+## D7. The first release is 0.1.0 (2026-11-29)
+
+**Decision.** goldilocks-dft's first release is 0.1.0. While the version is 0.x, the API may still change; 1.0.0
+comes when it is stable.
+
+**Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded. Claude's reasons, given with
+the option:
+- goldilocks-dft is a new package, written anew, and its outputs do not continue goldilocks-core's (D4).
+- The Workbench pins exact versions anyway.
+
+**Rejected.** The owner did not choose these; no reason recorded.
+- *0.4.0,* continuing goldilocks-core's numbers. It would suggest a continuity that D4 does not give.
+- *1.0.0.* It would promise a stable API from the first release.
+
+**Revisit if** the Workbench or other users need a promise of stability before the API has settled.
+
+## D8. goldilocks-dft's HTTP API is designed anew around the Workbench's needs (2026-11-29)
+
+**Decision.**
+1. **Designed anew.** goldilocks-dft's HTTP API is designed anew for the four codes and for what the Workbench and
+   Ada list (rows 1 to 21, A-1 to A-3). For example:
+   - every value carries its source and reason;
+   - parameter tables come shaped for each code's AiiDA plugin;
+   - results carry a method signature;
+   - there is an LLM channel.
+2. **Published.** The API is published as an OpenAPI document, with typed errors.
+3. **0.3.x not kept.** goldilocks-core's 0.3.x HTTP API is not kept.
+   - The Workbench writes its goldilocks-dft client against the new API once, when it moves its pin from
+     goldilocks-core 0.3.3.
+   - Until then, row 1 ("keep the 0.3.x HTTP API") describes goldilocks-core 0.3.3, which is frozen and so stays as
+     it is.
+4. **The Workbench's side.** The Workbench's own session edits its plan to match: row 1, and its carried client.
+
+**Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded. Claude's reasons, given with
+the option:
+- goldilocks-core's 0.3.x API was designed for Quantum ESPRESSO and returns its native input text.
+- Under D4, outputs no longer continue goldilocks-core's, so keeping 0.3.x's shapes would constrain the four codes'
+  design for little gain.
+
+**Facts** (checked 2026-11-29, in the Workbench plan at `f8e0edc`):
+- goldilocks-core 0.3.3's endpoints are `/capabilities`, `/inspect`, `/explain`, `/run`, `/magnetic-orderings`,
+  `/health` and `/ready` (Workbench plan:193-198).
+- Row 1 asks to keep the 0.3.x HTTP API, for M3 and M9 (Workbench plan:827).
+- M3 carries the predecessor's goldilocks-core client "with changes", as a "dft_client with version gate"
+  (Workbench plan:786).
+
+**Rejected.** *Keep 0.3.x's endpoints and fields, and only add to them.* The Workbench's client would have kept
+working at the switch, but 0.3.x's QE-centred shapes would bind the four codes' design. The owner did not choose it;
+no reason recorded.
+
+**Known costs** (Claude's):
+- At the switch, the Workbench writes a new client and records its fixtures again. The switch is one step.
+- Before 1.0.0, every API change is made together with the Workbench's pin (D7).
+
+**Revisit if** the Workbench needs goldilocks-dft before the new API is ready, or the new design stalls on something
+that 0.3.x already solved.
+
+**Overturns** nothing in this repository. In the Workbench plan, row 1's "keep the 0.3.x HTTP API" now applies to
+goldilocks-core 0.3.3 only; the Workbench's own session records that in its plan.
+
 ## Concerns
 
 - **goldilocks-core can no longer be released** (intent, Problem). Its release workflow runs only in
@@ -204,13 +303,16 @@ predictions cannot be reproduced, or rebuilt data cannot be reconciled with its 
 - **D3 departs from v4-process D21** for ddmms/goldilocks-dft.
 - **The rewrite and the Workbench's timeline (D4).** Writing goldilocks-dft anew pushes its first release back, while
   the Workbench needs rows 5 and 6 at M6 and row 2 at M9. The plan has to order the work by those needs.
+- **The PyPI name (D6).** Registering goldilocks-dft's PyPI publisher is the owner's (v4-process D5, D6). Until it
+  is registered, someone else can take the name.
+- **Edits waiting in the Workbench plan.** Two need its own session:
+  - D4: its owner's decision 23 reads goldilocks-ml's code as "carried in rather than moved".
+  - D8: its row 1 and its carried client.
 
 ## Open
 
 The intent's open questions, taken one at a time:
 
-- where the work happens, and how `main` reaches ddmms/goldilocks-dft;
-- names and versions, and compatibility with the 0.3.x HTTP API;
 - a release the Workbench can pin, and from when;
 - what "runs nothing" covers: the mMACE ranking of magnetic orderings, and the bundle and `submit.sh` for Ada;
 - the ML merge: a base dependency or an extra, the training code, and how weights are fetched, pinned and hosted;
