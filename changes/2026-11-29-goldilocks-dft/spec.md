@@ -6,6 +6,16 @@ with the owner, from 2026-11-29.
 Only large changes (D8) have a spec. Each decision uses the five parts below. Where the owner gave no reason, say
 so; do not supply one.
 
+Supersedes: changes/2026-11-29-goldilocks-dft/intent.md
+
+This spec overturns two parts of the accepted intent's "Proposed outcome", with the owner's decisions:
+- its own GUI, shipped in its package (D13);
+- the delivery of row 1 and A-1, which ask to keep goldilocks-core's 0.3.x HTTP API and bundle layout. Both now
+  describe goldilocks-core 0.3.3 only (D8).
+
+It also corrects a reading in the intent's "What still holds": goldilocks-ml's code is written anew, not "carried in
+rather than moved" (D4).
+
 References. In this spec a bare "D*n*" is a decision of this spec, except in the sentence above, where D8 is the V4
 process's. "v4-process D*n*" is a decision of ddmms/goldilocks `changes/2026-11-24-v4-process/spec.md`. "Workbench
 D*n*" is a decision of junwen94/goldilocks-workbench `changes/2026-11-25-workbench/spec.md`, "ada D*n*" one of its
@@ -265,6 +275,9 @@ the option:
      goldilocks-core 0.3.3.
    - Until then, row 1 ("keep the 0.3.x HTTP API") describes goldilocks-core 0.3.3, which is frozen and so stays as
      it is.
+   - Claude's reading: the bundle is part of that API (a ZIP from `/run`), so A-1 ("keep the bundle layout ...
+     `goldilocks.json` schema 3") likewise describes goldilocks-core 0.3.3. goldilocks-dft's bundle is designed with
+     its new API (D11).
 4. **The Workbench's side.** The Workbench's own session edits its plan to match: row 1, and its carried client.
 
 **Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded. Claude's reasons, given with
@@ -435,6 +448,107 @@ the option:
 **Revisit if** the install's size blocks a deployment (Ada's VMs, say), or a model must be retrained before the
 training change exists.
 
+## D13. goldilocks-dft has no GUI of its own; the Workbench's DFT GUI is the only one (2026-11-29)
+
+**Decision.**
+1. **No GUI.** goldilocks-dft ships no browser GUI. It is an engine reached over HTTP and through its command line.
+2. **One GUI.** The Workbench's DFT GUI (workbench D12) is the one GUI for goldilocks-dft.
+3. **The old GUI.** goldilocks-core 0.3.3's GUI stays published, frozen with it.
+
+**Reason.** Owner's call (2026-11-29), from three options that Claude laid out. No reason recorded. Claude had
+recommended a GUI after the engine (see Rejected). Claude's note, given with the option: it overturns workbench D18.2
+and needs new records.
+
+**Rejected.** The owner did not choose these; no reason recorded.
+- *A GUI after the engine, in a later 0.x release* (Claude's recommendation). It would have been written against the
+  new API's capabilities, with v4-process D22's visual check.
+- *A GUI in 0.1.0.* It would have delayed 0.1.0, perhaps past M9.
+
+**Known costs** (Claude's):
+- Users who install goldilocks-dft alone have no GUI. They use the Workbench, or the HTTP API and the command line.
+  Workbench D18 recorded this cost when it rejected "core drops its GUI and becomes an engine only": "users who
+  install only core would lose the GUI".
+- While this repository has no user interface, v4-process D22's visual check does not apply to it.
+
+**Revisit if** users of goldilocks-dft without the Workbench ask for a GUI, or the Workbench's DFT GUI cannot serve
+them.
+
+**Overturns** workbench D18.2: "It keeps its own browser GUI, built from its `web/` sources and shipped inside its
+package, as release builds already do." It takes up the option that D18 rejected: "core drops its GUI and becomes an
+engine only".
+- **Here,** it overturns the intent's "GUI" in "Proposed outcome" and its constraint "The GUI stays in its package"
+  (see Supersedes, above).
+- **In the Workbench plan,** the Workbench's own session records the overturning of D18.2, as decision 23 records
+  D18.5's. Claude's pointers for that session's premises check:
+  - D18.3 still has nothing to embed;
+  - the spec's Concern "Two DFT GUIs" and the plan's risk 12, "Two DFT GUIs drift", lose their second GUI,
+    since goldilocks-core's GUI is frozen;
+  - owner's decision 9's settings forms still come from goldilocks-dft's published capabilities.
+
+## D14. The three new codes come in the Workbench's milestone order, each with its own record (2026-11-29)
+
+**Decision.**
+1. **The order.** Quantum ESPRESSO comes in 0.1.0 (D9). VASP, CP2K and CASTEP follow, in that order, each in a 0.x
+   release before the Workbench milestone that uses it (M21, M22, M23).
+2. **Designed in the QE stage.** The code registry and the parameter tables shaped for each AiiDA plugin are
+   designed in the Quantum ESPRESSO stage, so that each new code fits into them.
+3. **A record per code.** Each code's rules, its part of rows 10 to 18, are decided in a change record of its own in
+   this repository, citing this spec, when that code's stage starts.
+4. **Not staging.** This is not staging in workbench D22's sense: all four codes are still in the Workbench's first
+   version.
+
+**Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded. Claude's reason, given with
+the option: each code's rules can then use what M9 taught.
+
+**Rejected.** *Decide all four codes' rules in this spec.* The spec would grow long, and those decisions would come
+before the new design had been tried on Quantum ESPRESSO. The owner did not choose it; no reason recorded.
+
+**Revisit if** a code's stage would miss its milestone, or the Workbench reorders M21 to M23.
+
+**Overturns** nothing. Workbench D22 still holds, on the owner's choice: all four codes are in the first version.
+
+## D15. This change sets the first rules, D44 governs later changes, and #305's decision is carried (2026-11-29)
+
+**Decision.**
+1. **First rules.** goldilocks-dft's first parameter rules are set by this change and by the per-code records (D14).
+   Each value cites its source, and each is reviewed as a category-1 change (v4-process D17).
+2. **Later changes.** Workbench D44's "change only through D16's rule studies" governs changes to a rule after it is
+   released.
+3. **#305 is carried.** The owner's decisions in junwen94/goldilocks-core#305 (2026-11-23) are carried as decided,
+   as #308's is:
+   - **Gate equals table:** every element that the +U gate flags gets a concrete U.
+   - **d block:** AFLOW's standard values replace the whole table (C. E. Calderon et al., Comput. Mater. Sci. 108,
+     233 (2015), Table 4).
+   - **f block:** the current sources are kept: Ce from Loschen 2007; Pr to Yb from Topsakal and Wentzcovitch 2014;
+     Pa to Pu from OQMD; Am and Cm from Suzuki 2013; Bk from Chen 2025. Lu and Th are added from AFLOW's Table 5,
+     as U - J.
+   - **No usable U:** an element with no usable U leaves the gate. A structure that holds one with O or F gets a
+     visible note.
+4. **How the table is built.** The U table is rebuilt from those publications (D4) and keyed by code and projector
+   (row 11). AFLOW's d-block values are VASP PAW values, so where Quantum ESPRESSO uses one, the card warns that it
+   comes from another code (row 11).
+
+**Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded. Claude's reasons, given with
+the option:
+- #305's decisions are the owner's, like #308's.
+- D16's studies run in the Workbench (task 4), which is not built yet, so the first rules cannot wait for them.
+
+**Facts** (checked 2026-11-29): junwen94/goldilocks-core#305 is open. Its section "Decisions (Junwen, 2026-11-23)"
+holds the decisions above, which "overturn the 2026-09-11 decision" recorded earlier in the issue.
+
+**Rejected.** The owner did not choose these; no reason recorded.
+- *Set the first rules here, but reconsider #305.* AFLOW's values are VASP PAW values, and Quantum ESPRESSO's
+  projectors differ.
+- *Back every first rule with a D16 study.* The first rules would wait for the Workbench.
+
+**Known costs** (Claude's): every Quantum ESPRESSO +U default taken from AFLOW's d-block values carries row 11's
+warning.
+
+**Revisit if** the warning shows on most +U runs and users ask for values calibrated for Quantum ESPRESSO, or a D16
+study shows that a first rule is wrong.
+
+**Overturns** no recorded decision. It answers the intent's question on changing the rules.
+
 ## Concerns
 
 - **goldilocks-core can no longer be released** (intent, Problem). Its release workflow runs only in
@@ -446,11 +560,13 @@ training change exists.
   the Workbench needs rows 5 and 6 at M6 and row 2 at M9. The plan has to order the work by those needs.
 - **The PyPI name (D6).** Registering goldilocks-dft's PyPI publisher is the owner's (v4-process D5, D6). Until it
   is registered, someone else can take the name.
-- **Edits waiting in the Workbench plan.** These need its own session:
+- **Edits waiting in the Workbench's records.** These need its own session:
   - D4: its owner's decision 23 reads goldilocks-ml's code as "carried in rather than moved".
-  - D8: its row 1 and its carried client.
+  - D8: its row 1 and its carried client, and the ada plan's A-1.
   - D9: row 21, and when its pin moves (before M9).
-  - D10, for its information: goldilocks-dft's ranking is advice, and a plan's ranking step runs through aiida-mlip.
+  - D13: the overturning of D18.2, with its premises.
+  - For its information: D10 (the ranking is advice, and a plan's ranking step runs through aiida-mlip), D14 (a
+    record per code) and D15 (#305 carried; row 11's warning on AFLOW's d-block values under Quantum ESPRESSO).
 - **"Runs nothing" (D10, D11).** goldilocks-dft writes scripts and runs an MLIP ranking as advice, but no
   calculation that enters a plan or AiiDA's record.
 
@@ -459,9 +575,6 @@ training change exists.
 The intent's open questions, taken one at a time:
 
 - how the ML weights are fetched, pinned and hosted (PSDI today);
-- the GUI: when it comes, how it is built, and its visual check;
-- the four codes: what each needs (rows 10 to 18), and in what order inside the first version;
-- changing the rules under workbench D44, for #305 and for the three new codes' first rules;
 - the first version's scope;
 - goldilocks-core's open work: how #308 (decided: spinforge) is carried, and which other issues and PRs are carried,
   redesigned or dropped;
