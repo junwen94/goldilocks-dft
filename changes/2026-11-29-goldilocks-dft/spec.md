@@ -549,6 +549,119 @@ study shows that a first rule is wrong.
 
 **Overturns** no recorded decision. It answers the intent's question on changing the rules.
 
+## D16. The first version covers rows 1 to 21 and A-1 to A-3; MCP and ab initio MD come later (2026-11-29)
+
+**Decision.**
+1. **In.** goldilocks-dft's first version delivers rows 1 to 21 and A-1 to A-3, spread over 0.1.0 (D9) and the 0.x
+   releases that follow it (D14). Row 1 and A-1 are met by their counterparts in the new API (D8).
+2. **Later.** Row 22's MCP (goldilocks-core's #299 and #302 to #304) and row 23 (ab initio molecular dynamics) are
+   not in the first version. #300's typed errors and exit codes, which row 22 also names, are in it, through D8 and
+   D17.
+3. **junwen94/goldilocks-workbench#24** (per-step wall time and a QE report) joins when the Workbench adds it to its
+   list.
+
+**Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded. Claude's reason, given with the
+option: the Workbench's first version needs neither MCP nor ab initio molecular dynamics. Row 22 is "not needed by
+the first version", and row 23 is "not in the first version".
+
+**Rejected.** *MCP in the first version too,* as goldilocks-core was building with streamable HTTP, for outside
+agents. It would be more work, and the Workbench does not use it. The owner did not choose it; no reason recorded.
+
+**Revisit if** an outside agent host needs goldilocks-dft before the first version is complete, or the Workbench
+adds rows to its list.
+
+**Overturns** no recorded decision. It answers the intent's question on the first version's scope.
+
+## D17. goldilocks-core's open issues and PRs: design inputs, later, or dropped (2026-11-29)
+
+**Decision.** Nothing is carried (D4). Each open item of goldilocks-core is one of three things:
+1. **An input to the first version's design:**
+   - #308 and #310 (spinforge), written anew with the spinforge library;
+   - #305 (the U table, D15);
+   - #258 (LLM values), widened to every setting goldilocks-dft knows (row 8);
+   - #300 (typed errors and exit codes);
+   - #298 (reusing a finished ranking, for D10);
+   - #309 (QRF95's median or its conservative bound), settled in the first rules (D15);
+   - #211 (follow-ups from the end-to-end fix round), each item checked again.
+2. **Later:**
+   - #299 and #302 to #304, #301 and #263: MCP, and documentation for outside agents (D16);
+   - #220: an ML tier for wall time, which needs training (D12);
+   - #311: a C++ MACE evaluator, for speed;
+   - stfc/goldilocks-core#149: validating PseudoDojo's ecutrho dual by convergence tests.
+3. **Dropped:**
+   - #297: exporting rules for embedders, since nothing embeds a goldilocks-dft GUI (D13);
+   - #252: a chore on a retired stfc image;
+   - stfc/goldilocks-core#225: the image lacks enumlib, which spinforge replaces;
+   - stfc/goldilocks-core#226: core's Dockerfile on arm64. goldilocks-dft's packaging is designed anew.
+
+The items stay as they are in the frozen goldilocks-core (D1). Whether to leave a pointer there or close them is the
+owner's call, outside this change. Unless named otherwise, numbers are junwen94/goldilocks-core's.
+
+**Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded.
+
+**Rejected.** *Go through them one at a time.* The owner did not choose it; no reason recorded.
+
+**Revisit if** an item set aside as "later" or "dropped" turns out to block the first version.
+
+**Overturns** no recorded decision. It answers the intent's question on goldilocks-core's open work.
+
+## D18. The ML weights come from PSDI only, pinned by sha256 (2026-11-29)
+
+**Decision.**
+1. **The source.** goldilocks-dft downloads the published models' weights from their PSDI records only, on first
+   use or through an explicit install command.
+2. **The check.** It checks each file against a sha256 that goldilocks-dft records, taken from the PSDI records
+   (D4).
+3. **Progress.** `/ready` reports the download's progress (row 3).
+
+**Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded.
+
+**Facts:**
+- **From the scout reports** of 2026-11-29, not checked again:
+  - five public PSDI records hold the published models' weights, under CC BY 4.0;
+  - PSDI publishes md5 sums and gives no DOI;
+  - the default install downloads about 275 MB.
+- **PyPI** limits a single file to 100 MB by default.
+
+**Rejected.** The owner did not choose these; no reason recorded.
+- *A second host* (a GitHub release or Zenodo), used when PSDI is down. It is one more place to keep in step.
+- *Weights inside the package.* It would work offline, but it is beyond PyPI's default file limit, and every update
+  would download all of it again.
+
+**Known costs** (Claude's):
+- A first install depends on PSDI being reachable.
+- The records' CC BY 4.0 licence asks for attribution wherever the models are used.
+
+**Revisit if** PSDI is unavailable to users, or a record moves.
+
+## D19. The first version runs locally for one user, and every free-text field in submit.sh is checked (2026-11-29)
+
+**Decision.**
+1. **Local, one user.** The first version runs as a local, single-user server. By default it listens on localhost
+   and requires a token generated at each launch, as workbench D21.6 does for the Workbench's local server.
+2. **Checked text.** Wherever goldilocks-dft runs, it checks every free-text field it writes into `submit.sh`, such
+   as `account`, against a list of allowed characters, and refuses anything else.
+3. **A shared service later.** Authentication for a shared, multi-user service is added if the ada plan chooses a
+   service after spike S10 (ada plan:317).
+
+**Reason.** Proposed by Claude, chosen by the owner (2026-11-29). No reason recorded. Claude's reasons, given with
+the option:
+- Ada runs one instance per user VM (ada D2), and where goldilocks-dft runs for Ada is decided after S10.
+- Free text written into `submit.sh` ends up in a script that runs on SCARF.
+
+**Facts** (checked 2026-11-29, goldilocks-core at `a6d4c19`):
+- goldilocks-core's HTTP server has no authentication. `goldilocks serve http` listens on 127.0.0.1 by default
+  (`server/http.py:268-278`), and the published image binds 0.0.0.0 inside its container (`Dockerfile:94`).
+- A free-text `account` is written unchecked into `#SBATCH --account=` (`advisors/job_resources.py:232`;
+  `submission/slurm.py:359-360`).
+
+**Rejected.** *A shared service from the first version,* with authentication and the same checks. It would be more
+work, and wasted if Ada runs goldilocks-dft in each VM. The owner did not choose it; no reason recorded.
+
+**Revisit if** the ada plan chooses a service, or another deployment shares one goldilocks-dft among users.
+
+**Overturns** no recorded decision. It answers the intent's questions on Ada and on the free text in `submit.sh`.
+
 ## Concerns
 
 - **goldilocks-core can no longer be released** (intent, Problem). Its release workflow runs only in
@@ -569,15 +682,22 @@ study shows that a first rule is wrong.
     record per code) and D15 (#305 carried; row 11's warning on AFLOW's d-block values under Quantum ESPRESSO).
 - **"Runs nothing" (D10, D11).** goldilocks-dft writes scripts and runs an MLIP ranking as advice, but no
   calculation that enters a plan or AiiDA's record.
+- **A shared service (D19).** The first version runs for one user. A shared deployment, for Ada or anyone else,
+  needs authentication that the first version does not have.
 
 ## Open
 
-The intent's open questions, taken one at a time:
+Every open question of the intent is answered above. The contract changes that the Workbench's list implies, such
+as A-2's manifest, moments in µB (row 10) and refusing a total charge (row 19), are built into the new API (D8)
+and arrive with 0.1.0 (D9); there is no separate migration.
 
-- how the ML weights are fetched, pinned and hosted (PSDI today);
-- the first version's scope;
-- goldilocks-core's open work: how #308 (decided: spinforge) is carried, and which other issues and PRs are carried,
-  redesigned or dropped;
-- what goldilocks-dft must provide for Ada, in each VM or as a service;
-- checks on the free-text fields written into `submit.sh`, and authentication for a shared service;
-- the contract changes the Workbench's list implies, and how each is released against its pin.
+Left to the plan:
+- the API's design (D8), the release contents of 0.1.0 and of the per-code releases (D9, D14), and the order of
+  work;
+- the fixed structure set for the golden predictions (D4), and the tests written from the design and the sources;
+- how each data table is rebuilt from its source (D4, D15, D18);
+- the per-code records for VASP, CP2K and CASTEP (D14), when their stages start.
+
+Left to the owner:
+- registering goldilocks-dft's PyPI publisher (D6);
+- how `main` reaches ddmms/goldilocks-dft (D5).
