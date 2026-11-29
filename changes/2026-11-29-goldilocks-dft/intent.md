@@ -65,6 +65,11 @@ translated from Chinese by Claude there):
 - **The division of labour** (the Workbench plan, owner's decision 5): "goldilocks-dft generates parameters; it
   does not execute, so it does not need aiida-phonopy; only the agent needs the AiiDA plugins", and "put the
   translation layer into dft".
+- **Magnetic orderings** (workbench D15, amended): the owner pointed to the decision already taken for
+  goldilocks-core, "Didn't we discuss this in the latest issue? Use spinforge." That decision
+  (junwen94/goldilocks-core#308, 2026-11-24) enumerates orderings with spinforge instead of enumlib, in supercells
+  up to twice the primitive cell, with ferrimagnetic orderings listed separately. That the enumeration lives in
+  goldilocks-dft is Claude's reading of D18, recorded in D15.
 
 ## Problem
 
@@ -87,7 +92,7 @@ Checked on 2026-11-29, unless another date is given.
     (Workbench plan:788). Its goldilocks-dft client, the pin and the recorded fixtures arrive with M3 (Workbench
     plan:479-491).
 - **When it is needed.**
-  - The Workbench has merged its Phase 0 and spikes S1 to S9. It opened M1's first PRs on 2026-11-29
+  - The Workbench has merged its Phase 0 and spikes S1 to S9. On 2026-11-29 it merged M1's first three PRs
     (junwen94/goldilocks-workbench#28 to #30).
   - M1 to M4 need only that the 0.3.x shapes stay the same (row 1).
   - The first hard blocker is row 2, at M9: Quantum ESPRESSO parameter tables shaped for aiida-quantumespresso.
@@ -211,11 +216,15 @@ The Workbench intent sent any change to goldilocks-core to "its own cross-reposi
   `web/package.json` keeps the name `goldilocks-workbench`.
 - The Concern "What D18's cross-repository record must carry" and the Workbench plan's dependency rows become
   input to these records.
+- The Workbench plan's owner's decision 23 (junwen94/goldilocks-workbench#33) gives the full check under the
+  Workbench's Premises rule. It also names D15's magnetic-orderings amendment, whose spinforge decision these
+  records now carry, and D16 and D44, since the parameter rules that D16's studies improve are now goldilocks-dft's.
 
 **Where the overturning is recorded.** Recording it this way was part of the option the owner chose.
 
 - **The Workbench plan,** as an owner's decision, in the way its owner's decision 13 overturned part of D17.6.
-  The Workbench's own session makes this change (owner, 2026-11-29).
+  The Workbench's own session makes this change (owner, 2026-11-29): owner's decision 23, open as
+  junwen94/goldilocks-workbench#33.
   - That plan already carries `Supersedes: changes/2026-11-25-workbench/spec.md`, and it may change until its last
     implementation PR merges.
   - The same PR updates the plan's Supersedes paragraph, and the header of the Workbench's `AGENTS.md`.
@@ -327,9 +336,11 @@ The spec takes these one at a time.
   - what the Workbench needs that its list has no row for, such as per-step wall times
     (junwen94/goldilocks-workbench#24).
 - **goldilocks-core's open work.**
-  - Which of its open issues and PRs are carried, redesigned or dropped?
-    - junwen94/goldilocks-core: open issues #211, #220, #252, #258, #263, #297 to #301, #305, #308, #309 and #311,
-      and open PRs #302 to #304 and #310;
+  - #308 is decided: the owner chose spinforge on 2026-11-24, and workbench D15 rests on it. How is it carried: from
+    #310's code, or anew?
+  - Which of the other open issues and PRs are carried, redesigned or dropped?
+    - junwen94/goldilocks-core: open issues #211, #220, #252, #258, #263, #297 to #301, #305, #309 and #311, and
+      open PRs #302 to #304 and #310;
     - stfc/goldilocks-core: open issues #149, #225 and #226.
   - Do goldilocks-core, goldilocks-ml and their packages get a pointer to goldilocks-dft? Such a pointer would be an
     edit outside this change.
