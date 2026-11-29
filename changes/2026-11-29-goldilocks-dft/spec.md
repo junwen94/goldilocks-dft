@@ -41,8 +41,8 @@ References. In this spec a bare "D*n*" is a decision of this spec.
     "goldilocks-dft dependencies", and "A-*n*" a row of the ada plan's.
 - **Commits.** The Workbench is cited at `f8e0edc` unless `2d3d827` (with owner's decision 23) is named.
   junwen94/goldilocks-workbench#35 (merged 2026-11-29, `1abe961`) holds its owner's decisions 26 and 27, which
-  record this spec's consequences there. A follow-up (owner's decisions 28 and 29, branch
-  `workbench/dft-ranking-overturn`) records D10's partial overturn and #24's items.
+  record this spec's consequences there. Its follow-up, junwen94/goldilocks-workbench#36 (open), records D10's
+  partial overturn and #24's items (owner's decisions 28 and 29).
 
 ## D1. These records live in goldilocks-dft, and goldilocks-core and goldilocks-ml are frozen (2026-11-29)
 
@@ -458,25 +458,33 @@ decision 23)" (at `2d3d827`). D9 settles it: before M9. junwen94/goldilocks-work
    the plan includes, but it is not the plan's ranking.
    - Not yet checked: magnetic MACE has never been run through aiida-mlip.
    - The Workbench's M11 proof checks it (junwen94/goldilocks-workbench#35).
+5. **Kept or not.** The ranking compares each candidate's relaxed moments with its intended ordering (the sign
+   pattern), with a stated tolerance. A candidate that did not keep its ordering is marked "not kept", and it is not
+   ranked as that ordering.
 
 **Reason.** Owner's calls (2026-11-29). No reason recorded.
 - **Part 1** went against Claude's recommendation (see Rejected). The option's text noted that it runs a
   calculation in goldilocks-dft, against the words of owner's decision 5.
 - **Part 3.** After reviewers showed that it also overturns workbench D37 (amended), the owner chose to keep D10 and
   record it as a partial overturn of both, Claude's recommendation.
+- **Part 5.** The owner chose it after the Workbench's review of its decision 28, Claude's recommendation. Claude's
+  reason: workbench D52's reason, that a run can end in another ordering and its energy then belongs to a different
+  one, holds for the ranking's own relaxation too.
 
 **Facts** (checked 2026-11-29):
 - **What core does.** goldilocks-core's ranking relaxes "every candidate's magnetic moments on a frozen mMACE
   potential energy surface ... and rank[s] them by energy per atom" (`advisors/magnetic_ordering_ml.py:1-13` at
   `a6d4c19`). "A ranking takes minutes and rankings run one at a time", each on a worker process of its own
-  (`server/ranking_jobs.py:1-14`).
+  (`server/ranking_jobs.py:1-14`). It keeps each candidate's energy and status, and never compares the relaxed
+  moments with the intended ordering (`advisors/magnetic_ordering_ml.py:380-395`).
 - **Memory.** On Linux an mMACE worker peaked at 4.3 GB for 128 atoms and 6.3 GB for 200. goldilocks-core refuses
   structures above 200 atoms by default (core `docs/mmace-setup.md:96-100`).
 - **What the Workbench's records say:**
   - owner's decision 5: "goldilocks-dft generates parameters; it does not execute ... It imports no AiiDA package
     and runs nothing. Every AiiDA plugin ... and every execution lives in this repository";
   - workbench D37 (amended): "MLIP calculations belong to the Workbench: their settings, such as a relaxation's force
-    threshold and step limit, ... do not go through goldilocks-dft";
+    threshold and step limit, ... do not go through goldilocks-dft", with the owner's words "MLIP settings do not go
+    through dft [goldilocks-dft]";
   - workbench D43: MLIP calculations run through aiida-mlip;
   - workbench D7's step 4: "Rank them with an MLIP."
 
@@ -484,24 +492,29 @@ decision 23)" (at `2d3d827`). D9 settles it: before M9. junwen94/goldilocks-work
 goldilocks-dft would only enumerate orderings and give each one's settings and moments, and the ranking would be a
 Workbench MLIP step through aiida-mlip. The owner did not choose it; no reason recorded.
 
+For part 5, *rank as goldilocks-core does, without the check.* The owner did not choose it; no reason recorded.
+
 **Known costs** (Claude's):
 - **It runs a calculation.** goldilocks-dft runs an MLIP relaxation that takes minutes, with its own relaxation
   settings. Its server needs worker processes and a job queue, as core's does, and its environment needs mMACE and
   torch (D12).
 - **Memory.** A ranking needs several GB, which bears on where goldilocks-dft can run (D19).
 - **Shared queue.** On a shared instance, one ranking queue serves every user.
+- **A new behaviour.** Part 5's check is new against goldilocks-core (category 1). Its tolerance is set in the plan and
+  cites its source.
 
 **Revisit if** the Workbench needs the ranking as a recorded step (it then runs through aiida-mlip, workbench D43),
 or users take the advice for a result.
 
 **Overturns**, in part, and only for a ranking given as advice:
-- **Owner's decision 5** in the Workbench plan: "runs nothing" and "every execution lives in this repository".
-- **Workbench D37 (amended)'s MLIP clause:** "MLIP calculations belong to the Workbench: their settings ... do not
-  go through goldilocks-dft".
+- **Owner's decision 5** in the Workbench plan: the owner's words "it does not execute", and the plan's "runs
+  nothing" and "every execution lives in this repository".
+- **Workbench D37 (amended):** its MLIP clause, "MLIP calculations belong to the Workbench: their settings ... do
+  not go through goldilocks-dft", and the owner's words "MLIP settings do not go through dft [goldilocks-dft]".
 - **The intent's "Plain data" constraint,** here (see Supersedes, above).
 
 Both decisions still hold for everything else, on the owner's calls (no reasons recorded). The Workbench's own session
-records the overturning as its owner's decision 28, in a follow-up to junwen94/goldilocks-workbench#35.
+records the overturning as its owner's decision 28 (junwen94/goldilocks-workbench#36), which lists the same words.
 
 ## D11. goldilocks-dft keeps writing the bundle and submit.sh that Ada submits (2026-11-29)
 
@@ -879,7 +892,7 @@ or another deployment shares one goldilocks-dft among users.
 - **The Workbench's records.**
   - **Recorded.** junwen94/goldilocks-workbench#35 (merged) records D13 (owner's decision 26), and D4's reading,
     D6, D8 and D9 (owner's decision 27), with row 21 corrected.
-  - **In a follow-up** (branch `workbench/dft-ranking-overturn`, not yet merged):
+  - **In the follow-up,** junwen94/goldilocks-workbench#36 (open):
     - D10's partial overturn of decision 5 and workbench D37 (amended), as owner's decision 28; it replaces
       decision 27's narrower reading of decision 5;
     - #24's two items in 0.1.0 (D9), as owner's decision 29, closing #24.
