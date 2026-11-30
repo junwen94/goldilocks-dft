@@ -142,7 +142,7 @@ recorded. Quotes are translated from Chinese by Claude.
 | Where | What this plan needs | When |
 |---|---|---|
 | junwen94/goldilocks-workbench (its own session) | reviews A1's OpenAPI, since it writes the client; runs its dry-run round trip against a 0.1.0 candidate wheel; then moves its pin in a PR of its own (D9.2), with Ada | A1, R0, after R1 |
-| Owner: GitHub settings | a ruleset on the fork requiring `check` and `review-comment` | after PR 1 |
+| Owner: GitHub settings | a ruleset on the fork requiring `check` and `review-comment`, each from GitHub Actions (integration 15368), as on the Workbench's ruleset | after PR 1 |
 | Owner: PyPI | registers the pending trusted publisher for `goldilocks-dft`, and decides which repository releases (D5) | before R1 |
 | ddmms/goldilocks | an `ops/rollback.md` entry for goldilocks-dft before its first release (v4-process D24), opened by Claude as a change there | before R1 |
 | PSDI | the three model records reachable (D18) | E4b, E5, E6, E7, CI |
@@ -271,7 +271,9 @@ If 0.1.0 cannot be ready when M9 is due, D9's Revisit-if applies, and the owner 
   - `check: all passed`, locally and in CI.
   - The review skill cannot run on PR 1, since `main` has no `REVIEW.md`, so the owner posts the review by hand, as in
     the Workbench's #3.
-  - After the merge, the owner sets the ruleset, and confirms that a `goldilocks-review` review unblocks a merge.
+  - After the merge, the owner sets the ruleset, requiring `check` and `review-comment` from GitHub Actions
+    (integration 15368). The owner confirms that a `goldilocks-review` review unblocks a merge, and that a
+    `review-comment` status set by any other source does not.
 
 **PR 2: Package skeleton, one lock, full check** (categories 3, 4).
 - **`pyproject.toml`:**

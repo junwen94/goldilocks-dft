@@ -52,7 +52,8 @@ check.
 - **Frozen once accepted (v4-process D4).**
   - Never edit an accepted record.
   - To overturn one, write a new record that explains what it overturns and why, with a line
-    `Supersedes: changes/<old>/<file>.md`. The old record gets exactly one line, `Superseded by changes/<new>/<file>.md`.
+    `Supersedes: changes/<old>/<file>.md`. The old record gets exactly one line,
+    `Superseded by changes/<new>/<file>.md`.
   - A `plan.md` may change until the last PR that implements it merges.
   - `tools/lint-records.sh` checks the headings and the Supersedes pairs.
 - **Living files** (`README.md`, this file, `NOTICE`) state only the current position. History is in git.
@@ -65,7 +66,8 @@ check.
   their reason, or in a premise their text states. For each, the new record says whether it still holds, and on whose
   reason. Never carry such a decision over unchecked, and look beyond the decisions the change names.
 - **The Workbench's records.** A change here that alters what goldilocks-workbench relies on is recorded in the
-  Workbench's records by its own session. Hand it over with the commit and the decisions it touches (D1).
+  Workbench's records by the Workbench's own session. That is Claude's reading of D1.3, and it is how the owner chose
+  to record decisions 23 and 26 to 29 there.
 
 ## Pull requests (v4-process D11, D17)
 
@@ -112,18 +114,21 @@ Written by an agent on behalf of the owner.
 ## Rules for this repository
 
 1. **Nothing copied (D4).** Copy no code, prose or data from goldilocks-core, goldilocks-ml or other projects. Write
-   anew from the design, and cite design references as `path@commit` in the PR. Files ported from other Goldilocks
-   repositories with the same holder (the process tooling) cite the source repository, path and commit in their first
-   comment line.
+   anew from the design, and cite design references as `path@commit` in the PR.
+   - Process tooling ported from junwen94/goldilocks-workbench or ddmms/goldilocks, which have the same holder, cites
+     its source repository, path and commit in its first comment line. A folder of ported fixtures is cited once, in
+     its README.
+   - No file is ported from goldilocks-core or goldilocks-ml, with or without a citation (D4.1).
 2. **Every physics value is a rule (D15.1).** It has an ID, a version and a cited source: a paper or DOI, a data
    table, a calculation, or the owner's value with its date (plan, owner's decision 2). A value with no source does not
    merge.
 3. **Import boundary.** Import no AiiDA package (the Workbench plan's owner's decision 5), and nothing from
-   `goldilocks_core` or `goldilocks_ml`. goldilocks-dft runs nothing that enters a plan or AiiDA's record. Its mMACE
-   ranking is advice (D10).
+   `goldilocks_core` or `goldilocks_ml`. The mMACE ranking is advice only: "not a calculation in a plan, and it enters
+   neither AiiDA's record nor a result" (D10.2).
 4. **Data from its source (D4.3).** Every data table is rebuilt from its original source, with a provenance record.
-   Nothing private goes here: no deployment details, no reference data of an unpublished study. No VASP, CASTEP or
-   POTCAR file goes anywhere in the repository.
+   Nothing private goes here: no deployment details, nothing of the unpublished study behind workbench D7, and no
+   unpublished reference data (intent, Constraints; v4-process D12). No VASP, CASTEP or POTCAR file goes anywhere in
+   the repository.
 5. **Checked loads (D12.3, D18).** Check the sha256 before every unpickle or model load. Never fall back silently:
    until the weights are verified, a request that needs ML gets the typed "installing" error.
 6. **Deterministic outputs.** The same version and request give byte-identical tables and bundles. That means no

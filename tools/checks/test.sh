@@ -45,13 +45,11 @@ done
 fresh; put notes.md 'text \xe4\xb8\xad\n'
 LC_ALL=C expect 1 english_only "a CJK character under a locale without UTF-8"
 
-
 fresh; put .gitignore '.venv/\n'; put .venv/lib/README.md '\xe4\xb8\xad\n'
 expect 0 english_only "an ignored folder"
 fresh; put settings.txt 'token=abc123 \xe4\xb8\xad\n'
 expect 1 english_only "a hit in an untracked file"
 lacks "abc123" "english_only prints file:line, not the line"
-
 
 # --- md_links -------------------------------------------------------------------------------------------------
 fresh; put a.md '# a\n'; put 'my file.md' '# b\n'
