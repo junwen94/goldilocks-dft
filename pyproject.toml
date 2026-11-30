@@ -68,3 +68,62 @@ torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["goldilocks_dft"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+explicit_package_bases = true
+mypy_path = ["src"]
+files = ["src", "tests", "tools/checks"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "tools/checks/tests"]
+addopts = ["--import-mode=importlib", "--strict-markers"]
+markers = [
+  "live: needs a real cluster or service; never runs in CI, the owner runs it or it runs on SCARF",
+  "weights: needs the model files, fetched once into ~/.cache/goldilocks-dft",
+]
+
+# The module contract (plan, owner's decision 10; AGENTS.md, rule 10). A module in parentheses is not written yet.
+[tool.importlinter]
+root_package = "goldilocks_dft"
+exclude_type_checking_imports = true
+
+[[tool.importlinter.contracts]]
+id = "layers"
+name = "A layer never imports one above it"
+type = "layers"
+containers = ["goldilocks_dft"]
+exhaustive = true
+layers = [
+  "(api) | cli",
+  "(service)",
+  "(codes) | (bundle) | (submission)",
+  "(advisors) : (magnetism) : (resources) : (signature) : (analysis) : (ml) : (structure) : (assets)",
+  "(settings) : (decisions) : (rules) : (data)",
+]
+broken_contract_guidance = "See AGENTS.md, rule 10. A new subpackage gets its layer here in the same commit."
+
+[[tool.importlinter.contracts]]
+id = "acyclic"
+name = "No cycle between subpackages"
+type = "acyclic_siblings"
+ancestors = ["goldilocks_dft"]
+depth = 0
+broken_contract_guidance = "See AGENTS.md, rule 10."
+
+[[tool.importlinter.contracts]]
+id = "private"
+name = "A module named _name is imported only inside its own package"
+type = "private_modules"
+broken_contract_guidance = "See AGENTS.md, rule 10."

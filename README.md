@@ -27,6 +27,9 @@ Run the check with:
 bash tools/check.sh
 ```
 
+Its Python steps need [uv](https://docs.astral.sh/uv/), 0.12.9 or later and below 0.14. The check creates the
+environment from `uv.lock`; `uv run goldilocks-dft --version` then runs the command.
+
 ## Licence
 
 BSD 3-Clause; see [`LICENSE`](LICENSE).

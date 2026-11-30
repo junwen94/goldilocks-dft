@@ -33,11 +33,29 @@ english-only: ok
 == Markdown links (tools/checks/md_links.sh)
 md-links: ok
 
+== Python: locks, environment, ruff, mypy, pytest (uv)
+uv lock --check: ok
+uv lock --check (golden reference): ok
+uv sync --locked: ok
+ruff check: ok
+ruff format --check: ok
+mypy (strict): ok
+pytest: ok (50 passed, 1 skipped)      (on macOS; the CPU-torch test runs on Linux only)
+
+== import boundary (tools/checks/import_boundary.py)
+import-boundary: ok (9 files)
+
+== module contract (lint-imports; AGENTS.md, rule 10)
+lint-imports: ok (3 contracts kept)
+
+== processes (tools/checks/no_shell.py)
+no-shell: ok (9 files)
+
 check: all passed
 ```
 
-CI runs it on Linux and macOS; only the Linux run gates a merge (plan, owner's decision 11). The plan's PR 2 adds the
-Python steps.
+CI runs it on Linux and macOS; only the Linux run gates a merge (plan, owner's decision 11). The Python steps need uv
+(0.12.9 or later, below 0.14).
 
 Before you report a task done or open a PR, run it and paste the output. If it fails, fix the cause, never the
 check.
@@ -140,3 +158,10 @@ Written by an agent on behalf of the owner.
    set `[A-Za-z0-9_./=:,-]`.
 9. **Counts in prose.** When a change adds or removes something that prose counts (tests, cases, rules, files), find
    every count of it with `git grep` and correct them in the same commit.
+10. **Module boundaries (plan, owner's decision 10).** Imports inside `goldilocks_dft` follow the contract in
+    `pyproject.toml` (`[tool.importlinter]`), which the check enforces.
+    - Five layers, from the top: `api | cli`; `service`; `codes | bundle | submission`; the code-neutral modules;
+      `settings : decisions : rules : data`. A layer never imports one above it, and no two subpackages import each
+      other in a cycle.
+    - A module named `_name` is used only inside its own package. No dynamic import.
+    - A new subpackage gets its layer in the same commit. An exception goes in `ignore_imports`, with its reason.
