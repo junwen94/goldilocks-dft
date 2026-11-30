@@ -36,7 +36,8 @@ md-links: ok
 check: all passed
 ```
 
-CI runs it on Linux and macOS. The plan's PR 2 adds the Python steps.
+CI runs it on Linux and macOS; only the Linux run gates a merge (plan, owner's decision 11). The plan's PR 2 adds the
+Python steps.
 
 Before you report a task done or open a PR, run it and paste the output. If it fails, fix the cause, never the
 check.
