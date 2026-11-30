@@ -2,6 +2,8 @@
 
 From: `intent.md`, `spec.md` (same folder). Size: large (v4-process D8). Status: accepted by the owner in plan mode on
 2026-11-30 (v4-process D5, gate 3).
+- Amended on 2026-11-30 with owner's decision 11 (CI on macOS no longer gates a merge), approved by the owner in plan
+  mode.
 - It is committed as `changes/2026-11-29-goldilocks-dft/plan.md`, the first commit of the first
   implementation PR.
 - It may change until the last implementation PR it governs merges (v4-process D4).
@@ -49,8 +51,9 @@ aiida-quantumespresso (row 2), which only a goldilocks-dft release can deliver (
 - **Weights and running (D18, D19).** Weights come from PSDI only, pinned by sha256. The server runs locally for one
   user, with a per-launch token. Free text written into `submit.sh` is checked against an allow-list.
 
-**Owner's decisions for this plan.** All were made on 2026-11-30, from options that Claude laid out. No reasons were
-recorded. Quotes are translated from Chinese by Claude.
+**Owner's decisions for this plan.** All were made on 2026-11-30: decisions 1 to 9 from options that Claude laid out,
+and decision 11 at the owner's request. No reasons were recorded unless one is given. Quotes are translated from
+Chinese by Claude.
 
 1. **#309, QRF95's operating point.** Keep QRF95's median as the k-point default, as goldilocks-core does. Claude had
    recommended running #309's three checks first.
@@ -100,6 +103,24 @@ recorded. Quotes are translated from Chinese by Claude.
    - Claude had recommended atomic for every task. The option's text noted the cost: within one study, a relaxation
      and a phonon task then use different projectors, so the same U means different things.
    - Row 11's warnings follow the projector actually used.
+11. **CI on macOS no longer gates a merge** (the owner's request, as in the Workbench plan's owner's decision 31,
+    junwen94/goldilocks-workbench#39). The owner: "This should be implemented in goldilocks-dft too."
+    - The job named `check`, which the ruleset requires, runs the check on `ubuntu-latest` alone. A second job,
+      `check on macos-latest (does not gate)`, runs the same check on every pull request and every push to `main`.
+      Its result shows on the PR and on the commit, and no merge waits for it. The ruleset does not change.
+    - A PR whose proof names macOS (PR 2, E7, the Determinism test in E10 and E11, and R0) shows a passing macOS run
+      of its latest commit, which the owner checks before merging, since the ruleset no longer does. This part is
+      Claude's proposal, as in the Workbench.
+    - Reason: the owner's, given for the Workbench: "The macos-latest CI often gets no machine; can this CI be made an
+      optional item that can be skipped?"
+    - Facts (2026-11-30): in this repository, the macOS job was cancelled after 15 minutes without a runner in all five
+      runs on pull-request branches (#3's two and #4's three). GitHub reported "The job was not acquired by Runner of
+      type hosted even after multiple attempts", beside its notice "Due to capacity constraints, jobs targeting macOS
+      arm64 runners may experience longer queue times". The run on `main` after #3 merged got a runner after 10
+      minutes and passed.
+    - Premises: no decision of the spec rests on CI running on macOS. In this plan, PR 1's `check.yml`, which required
+      both systems, changes here. The proofs of PR 2, E7, E10, E11 and R0, and risk 13, still name macOS; they are met
+      by the macOS run the owner checks. E6's macOS references are generated on the owner's Mac, not in CI.
 
 **Inputs checked** (2026-11-29 and 2026-11-30)
 - **This repository.** `main` is `51588eb`: the intent and the spec, a one-line README, and a `LICENSE` that names
@@ -696,9 +717,10 @@ model. It runs, in order:
 6. `pytest -m "not live"`: unit, contract, physics, golden, plugin shapes, determinism and security;
 7. `import_boundary.py`, `no_shell.py`, `openapi_sync.py` and `data_provenance.py`.
 
-CI runs it on `ubuntu-latest` and `macos-latest`. Tests marked `live` never run in CI; the SCARF validation and the
-Workbench's round trip are recorded in the release PR. A healthy run ends with `check: all passed` after a line for
-each step above, in the format of the Workbench's `AGENTS.md`.
+CI runs it on `ubuntu-latest` and `macos-latest`. Only the Linux run gates a merge; a PR whose proof names macOS shows a
+passing macOS run of its latest commit (owner's decision 11). Tests marked `live` never run in CI; the SCARF validation
+and the Workbench's round trip are recorded in the release PR. A healthy run ends with `check: all passed` after a line
+for each step above, in the format of the Workbench's `AGENTS.md`.
 
 | Test | Decision or row | A pass | Step |
 |---|---|---|---|
@@ -745,6 +767,7 @@ each step above, in the format of the Workbench's `AGENTS.md`.
 | Ranking tolerance (D10.5) | the Workbench's D52 rule, as in owner's decision 7 | decided |
 | QE polar rule (row 15) | `epsil` for every insulator; no \|Z*\| threshold for QE | decided (owner's decision 8) |
 | QE Hubbard projectors | ortho-atomic; atomic for phonon tasks with +U | decided (owner's decision 9) |
+| CI on macOS | runs on every PR, does not gate; the owner checks it where a proof names macOS | decided (owner's decision 11) |
 | PR size (D4.5) | small PRs of under about 800 changed lines per heading | no (D4.5) |
 | API shape (D8) | as in A1; no version prefix; `/recommendations` returns 200 `blocked`, `/tables` and `/bundles` return 422 `blocked`; `view=summary` for the Workbench's 1,200-token cap (Claude's proposal) | yes (with the Workbench) |
 | Setting classes (row 7) | `physics`, `numerical_stability`, `resources`, `output` (Claude's proposal) | yes |

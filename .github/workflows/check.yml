@@ -1,8 +1,10 @@
-# Adapted from junwen94/goldilocks-workbench .github/workflows/check.yml @ 1abe961 (same holder): the same jobs,
-# without the Node.js and uv set-up steps, which this repository does not need yet (the plan's PR 2 adds uv).
+# Adapted from junwen94/goldilocks-workbench .github/workflows/check.yml @ 28207a9 (same holder; its #39): the same
+# jobs, without the Node.js and uv set-up steps, which this repository does not need yet (the plan's PR 2 adds uv).
 # Runs the repository's single check (v4-process D22) on Linux and macOS (plan, "Proof"). Calls no model.
-# The job named "check" passes only if the check passed on both systems; it is the status the ruleset requires.
-# Actions are pinned to a commit, with the release tag in a comment.
+# The job named "check" runs it on Linux; it is the status the ruleset requires. The macOS job runs the same check on
+# every pull request and push, but no merge waits for it: GitHub's macOS runners are often not available (plan,
+# owner's decision 11). Its result shows on the PR and on the commit.
+# Actions are pinned to a commit, with the release tag in a comment. The two jobs' steps are the same; change both.
 name: check
 on:
   pull_request:
@@ -11,26 +13,21 @@ on:
 permissions:
   contents: read
 jobs:
-  check-os:
-    name: check on ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+  check:
+    name: check
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: check
         run: bash tools/check.sh
-  check:
-    # Runs even when a system failed, so that a failure gives a failed status, not a skipped one.
-    if: always()
-    needs: check-os
-    runs-on: ubuntu-latest
+  check-macos:
+    name: check on macos-latest (does not gate)
+    runs-on: macos-latest
     steps:
-      - name: the check passed on Linux and macOS
-        env:
-          RESULT: ${{ needs.check-os.result }}
-        run: test "$RESULT" = success
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: check
+        run: bash tools/check.sh
