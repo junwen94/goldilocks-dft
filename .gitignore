@@ -1,0 +1,19 @@
+# Adapted from junwen94/goldilocks-workbench .gitignore @ 1abe961 (same holder), without its frontend entries
+# (node_modules/, *.tsbuildinfo) and its spike output folder (spikes/S1/runs/).
+# tools/check.sh scans tracked files and new files that this list does not exclude.
+
+# Local environments and build output
+.venv/
+dist/
+build/
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# Local secrets
+.env
+.env.*
+!.env.example

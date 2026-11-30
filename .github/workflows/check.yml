@@ -1,0 +1,36 @@
+# Adapted from junwen94/goldilocks-workbench .github/workflows/check.yml @ 1abe961 (same holder): the same jobs,
+# without the Node.js and uv set-up steps, which this repository does not need yet (the plan's PR 2 adds uv).
+# Runs the repository's single check (v4-process D22) on Linux and macOS (plan, "Proof"). Calls no model.
+# The job named "check" passes only if the check passed on both systems; it is the status the ruleset requires.
+# Actions are pinned to a commit, with the release tag in a comment.
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check-os:
+    name: check on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: check
+        run: bash tools/check.sh
+  check:
+    # Runs even when a system failed, so that a failure gives a failed status, not a skipped one.
+    if: always()
+    needs: check-os
+    runs-on: ubuntu-latest
+    steps:
+      - name: the check passed on Linux and macOS
+        env:
+          RESULT: ${{ needs.check-os.result }}
+        run: test "$RESULT" = success
