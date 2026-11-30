@@ -1,0 +1,129 @@
+# goldilocks-dft: recommends DFT parameters and writes inputs, reached over HTTP (changes/2026-11-29-goldilocks-dft/).
+
+[build-system]
+requires = ["uv_build>=0.12.9,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "goldilocks-dft"
+version = "0.1.0.dev0"
+description = "Recommends DFT parameters and writes calculation inputs, reached over HTTP."
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  # The ML feature path, pinned exactly at goldilocks-core 0.3.3's locked versions (uv.lock at tag v0.3.3), so that
+  # inference can reproduce goldilocks-ml 0.4.0 (plan, owner's decision 5). tests/unit/test_feature_path.py fails if
+  # any of these differs from tools/reference/golden/uv.lock, apart from pymatgen-core below.
+  "ase==3.29.0",
+  "dscribe==2.1.2",
+  "e3nn==0.4.4",
+  "mace-torch[magnetic]==0.3.17",
+  "matminer==0.10.1",
+  "numpy==2.5.4",
+  "pymatgen==2026.5.4",
+  "scikit-learn==1.7.2",
+  "scipy==1.17.1",
+  "sklearn-quantile==0.1.1",
+  "sphericart-torch==2.0.4",
+  "spglib==2.8.0",
+  "torch==2.13.0",
+  "torch-geometric==2.8.1",
+  # The one difference from the reference (owner's decision 5): spinforge 1.0.0 needs pymatgen-core>=2026.7.16, and
+  # core 0.3.3's lock has 2026.4.16. This is the lowest release spinforge accepts; it resolves with the pins above.
+  "pymatgen-core==2026.7.16",
+  # Magnetic orderings (D17, #308's decision). 1.0.0 is its only release on PyPI.
+  "spinforge==1.0.0",
+]
+
+[project.scripts]
+goldilocks-dft = "goldilocks_dft.cli:main"
+
+[project.urls]
+Repository = "https://github.com/ddmms/goldilocks-dft"
+
+[dependency-groups]
+dev = [
+  "import-linter~=2.17.0",
+  "mypy~=2.4.1",
+  "pytest~=9.2.0",
+  "ruff~=0.17.6",
+]
+
+[tool.uv]
+required-version = ">=0.12.9,<0.14"
+# The two platforms the golden references cover (plan, E6). Linux aarch64 is not supported: dscribe 2.1.2 and
+# sklearn-quantile 0.1.1 have no wheels there (plan, "Not in this plan").
+environments = [
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+# On Linux, torch comes from PyTorch's CPU index; PyPI's Linux wheel pulls CUDA, about 2.95 GB (plan, risk 9).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["goldilocks_dft"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+explicit_package_bases = true
+mypy_path = ["src"]
+files = ["src", "tests", "tools/checks"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "tools/checks/tests"]
+addopts = ["--import-mode=importlib", "--strict-markers"]
+markers = [
+  "live: needs a real cluster or service; never runs in CI, the owner runs it or it runs on SCARF",
+  "weights: needs the model files, fetched once into ~/.cache/goldilocks-dft",
+]
+
+# The module contract (plan, owner's decision 10; AGENTS.md, rule 10). A module in parentheses is not written yet.
+[tool.importlinter]
+root_package = "goldilocks_dft"
+exclude_type_checking_imports = true
+
+[[tool.importlinter.contracts]]
+id = "layers"
+name = "A layer never imports one above it"
+type = "layers"
+containers = ["goldilocks_dft"]
+exhaustive = true
+layers = [
+  "(api) | cli",
+  "(service)",
+  "(codes) | (bundle) | (submission)",
+  "(advisors) : (magnetism) : (resources) : (signature) : (analysis) : (ml) : (structure) : (assets)",
+  "(settings) : (decisions) : (rules) : (data)",
+]
+broken_contract_guidance = "See AGENTS.md, rule 10. A new subpackage gets its layer here in the same commit."
+
+[[tool.importlinter.contracts]]
+id = "acyclic"
+name = "No cycle between subpackages"
+type = "acyclic_siblings"
+ancestors = ["goldilocks_dft"]
+depth = 0
+broken_contract_guidance = "See AGENTS.md, rule 10."
+
+[[tool.importlinter.contracts]]
+id = "private"
+name = "A module named _name is imported only inside its own package"
+type = "private_modules"
+broken_contract_guidance = "See AGENTS.md, rule 10."

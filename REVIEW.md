@@ -83,6 +83,7 @@ Paths that do not exist yet are listed so that the rule holds when they arrive (
      `tools/reference/**/uv.lock`).
 4. **Process guardrails**: `AGENTS.md`, `REVIEW.md`, `README.md`, `NOTICE`, `LICENSE`, `.gitignore`, `.python-version`,
    `tools/check.sh`,
-   `tools/lint-records.sh`, `tools/lint-records-fixtures/**`, `tools/checks/**`, `changes/**`.
+   `tools/lint-records.sh`, `tools/lint-records-fixtures/**`, `tools/checks/**`, `changes/**`, and the
+   `[tool.importlinter]` table in `pyproject.toml` (the module contract; plan, owner's decision 10).
 5. **User data**: none today. goldilocks-dft keeps no requests, and its ranking jobs live in memory. A change that
    starts storing requests or results is category 5.

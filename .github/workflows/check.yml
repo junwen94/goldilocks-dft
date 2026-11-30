@@ -1,5 +1,5 @@
 # Adapted from junwen94/goldilocks-workbench .github/workflows/check.yml @ 28207a9 (same holder; its #39): the same
-# jobs, without the Node.js and uv set-up steps, which this repository does not need yet (the plan's PR 2 adds uv).
+# jobs, without the Node.js set-up step, which this repository does not need.
 # Runs the repository's single check (v4-process D22) on Linux and macOS (plan, "Proof"). Calls no model.
 # The job named "check" runs it on Linux; it is the status the ruleset requires. The macOS job runs the same check on
 # every pull request and push, but no merge waits for it: GitHub's macOS runners are often not available (plan,
@@ -20,6 +20,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - name: check
         run: bash tools/check.sh
   check-macos:
@@ -29,5 +33,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - name: check
         run: bash tools/check.sh
