@@ -2,6 +2,7 @@
 
 From: `intent.md`, `spec.md` (same folder). Size: large (v4-process D8). Status: accepted by the owner in plan mode on
 2026-11-30 (v4-process D5, gate 3).
+- Amended on 2026-11-30 with owner's decision 10 (module boundaries), approved by the owner in plan mode.
 - Amended on 2026-11-30 with owner's decision 11 (CI on macOS no longer gates a merge), approved by the owner in plan
   mode.
 - It is committed as `changes/2026-11-29-goldilocks-dft/plan.md`, the first commit of the first
@@ -51,7 +52,7 @@ aiida-quantumespresso (row 2), which only a goldilocks-dft release can deliver (
 - **Weights and running (D18, D19).** Weights come from PSDI only, pinned by sha256. The server runs locally for one
   user, with a per-launch token. Free text written into `submit.sh` is checked against an allow-list.
 
-**Owner's decisions for this plan.** All were made on 2026-11-30: decisions 1 to 9 from options that Claude laid out,
+**Owner's decisions for this plan.** All were made on 2026-11-30: decisions 1 to 10 from options that Claude laid out,
 and decision 11 at the owner's request. No reasons were recorded unless one is given. Quotes are translated from
 Chinese by Claude.
 
@@ -103,6 +104,29 @@ Chinese by Claude.
    - Claude had recommended atomic for every task. The option's text noted the cost: within one study, a relaxation
      and a phonon task then use different projectors, so the same U means different things.
    - Row 11's warnings follow the projector actually used.
+10. **Module boundaries** (Claude's recommendation, from three options: import-linter; this repository's
+    `import_boundary.py`, extended; or no rule inside the package).
+    - Imports between `goldilocks_dft`'s subpackages follow a contract written in `pyproject.toml`
+      (`[tool.importlinter]`) and enforced by import-linter, a development dependency pinned in the lock.
+    - Five layers, from the top. A layer may import the layers below it, never those above. `|` joins modules that do
+      not import each other; `:` joins modules that may, without a cycle.
+      1. `api | cli`;
+      2. `service`;
+      3. `codes | bundle | submission`, which `service` wires together;
+      4. the code-neutral modules, `advisors : magnetism : resources : signature : analysis : ml : structure : assets`;
+      5. `settings : decisions : rules : data`.
+    - The contract is exhaustive: a subpackage without a layer fails. Modules not yet written are listed as optional.
+      The order inside layers 4 and 5 is set as E1 to E7's code arrives; until then, no two subpackages may import
+      each other in a cycle.
+    - A module whose name starts with `_` is imported only inside its own package.
+    - Two modules are protected, each from the PR that writes it: only `codes.registry` imports
+      `codes.quantum_espresso` (D14.2), from E8; only the API's rankings entry imports the ranking (D10.2), from E9.
+    - `import_boundary.py` keeps the bans on `aiida`, `goldilocks_core` and `goldilocks_ml`, and also fails on any
+      dynamic import inside `src/goldilocks_dft/`, which import-linter cannot see.
+    - `AGENTS.md` gets rule 10.
+    - Claude's reasons, chosen by the owner: import-linter follows relative imports and indirect chains, which D10.2
+      needs, while the Workbench's script reads only absolute imports, so extending it would mean writing that graph
+      search here; and coarse layers fix only what is known before the modules exist.
 11. **CI on macOS no longer gates a merge** (the owner's request, as in the Workbench plan's owner's decision 31,
     junwen94/goldilocks-workbench#39). The owner: "This should be implemented in goldilocks-dft too."
     - The job named `check`, which the ruleset requires, runs the check on `ubuntu-latest` alone. A second job,
@@ -149,6 +173,11 @@ Chinese by Claude.
   sphericart-torch 2.0.4.
 - **spinforge 1.0.0** (PyPI, BSD-3-Clause) needs `pymatgen-core>=2026.7.16`, `ase>=3.23`, `scipy>=1.15.2`, `moyopy`,
   `spgrep`, `spinspg` and `hsnf`.
+- **import-linter 2.17** (PyPI, 2026-11-18, BSD-2-Clause). It needs click, grimp and rich, and through rich
+  markdown-it-py, mdurl and pygments. grimp 3.20 has wheels for macOS arm64 and Linux x86_64.
+  - On a toy package (2026-11-30) it found relative imports, indirect chains and standard-library imports. It reported
+    a subpackage missing from an exhaustive layers contract. It did not see `importlib.import_module`.
+  - The Workbench's `tools/checks/import_boundary.py` (at `94d0dab`) reads only absolute imports.
 - **SCARF lessons from goldilocks-core's runs** (2026-10-20 to 2026-10-30):
   - faulty nodes that kill jobs at once;
   - ELPA `-ndiag` hangs;
@@ -190,6 +219,7 @@ NOTICE                                  attributions for third-party data and mo
 .gitignore  .python-version (3.12)                                                                             [4]
 changes/2026-11-29-goldilocks-dft/plan.md                                                                      [4]
 pyproject.toml  uv.lock                 one lock; exact pins on the ML feature path; CPU torch on Linux        [3]
+pyproject.toml [tool.importlinter]      the module contract (owner's decision 10)                              [4]
 openapi/goldilocks-dft.openapi.json     generated from the API schemas, committed, checked for drift           [2]
 tools/check.sh                          the single check (v4-process D22)                                      [4]
 tools/lint-records.sh, tools/lint-records-fixtures/   ported from the Workbench at 1abe961                     [4]
@@ -312,13 +342,20 @@ If 0.1.0 cannot be ready when M9 is due, D9's Revisit-if applies, and the owner 
   - ruff, ruff format and strict mypy;
   - pytest, with markers `live` (run by the owner or on SCARF, never in CI) and `weights` (needs the model files,
     fetched once into `~/.cache/goldilocks-dft`);
-  - `import_boundary.py` (no `aiida`, `goldilocks_core` or `goldilocks_ml`);
+  - `import_boundary.py` (no `aiida`, `goldilocks_core` or `goldilocks_ml`, and no dynamic import inside
+    `src/goldilocks_dft/`);
+  - `lint-imports`: owner's decision 10's contract (five layers, exhaustive; no cycle between subpackages; private
+    modules), with imports made only for type checking left out;
   - `no_shell.py` (processes started only in listed files; `shell=True` nowhere);
   - a test that fails if any feature-path library differs from the reference lock, apart from the listed
     pymatgen-core.
+- **`AGENTS.md` and `REVIEW.md`.** Rule 10, module boundaries, and the check's new steps and output. `REVIEW.md` lists
+  the `[tool.importlinter]` table under category 4.
 - **Proof.**
   - Green on Linux and macOS. On Linux, `torch.__version__` ends in `+cpu`.
   - A planted `import aiida` fails the boundary check, and a planted `shell=True` fails the no-shell check.
+  - A planted upward import, a planted cycle between two subpackages, a planted import of a private module and a
+    planted `importlib.import_module` each fail the check.
   - If spinforge and the pins cannot resolve together, Claude stops and takes it to the owner.
 
 ### Phase 1: the contract
@@ -528,6 +565,8 @@ If 0.1.0 cannot be ready when M9 is due, D9's Revisit-if applies, and the owner 
   that ph.x or pw.x do not support are refused, citing the documentation. One example is `stres_hub` with +U, which
   aborted on SCARF.
 - **The method signature** (row 9, hook 1): every field, with spin-orbit off, spin axis none and dispersion none.
+- **The registry's contract.** `codes.quantum_espresso` becomes protected: only `codes.registry` imports it (owner's
+  decision 10, D14.2).
 - **Interfaces:** `/recommendations` and `goldilocks-dft recommend`.
 
 **E9: Magnetism** (categories 1, 2; two PRs).
@@ -547,6 +586,8 @@ If 0.1.0 cannot be ready when M9 is due, D9's Revisit-if applies, and the owner 
   - settings, tolerance and limits (at most 200 atoms, the memory published) in every response and in
     `/capabilities`;
   - a finished or running ranking reused for the same canonical digest, version and settings (#298);
+  - its module protected, imported only by the API's rankings entry, so that no table, bundle or signature reaches it
+    (owner's decision 10, D10.2);
   - "advice" on every response (D10.2).
 
 **E10: QE tables shaped for aiida-quantumespresso** (categories 1, 2; one PR for the specs, then one per task family).
@@ -701,6 +742,7 @@ registry and E10's table shapes.
 | 13 | **Byte determinism across platforms**: a median near a mesh boundary flips a mesh | E7, E10, E11 | canonical JSON with fixed float formatting; committed digests compared on Linux and macOS; any flip reported |
 | 14 | **SCARF unavailable or changed**: down on 2026-11-30; faulty nodes; ELPA and dos.x failures | E4e, R0 | E4e and R0 wait for SCARF, while other steps go on; past failures turned into rules and checks (E8, E10, E11); each submission confirmed with the owner |
 | 15 | **Inconsistent projectors within a study** (owner's decision 9) | E8, E10 | the switch to atomic shown on the card and in the record; row 11's warnings follow the projector used |
+| 16 | **The module contract is wrong for code not yet written**, or an import escapes it | PR 2, E1–E11 | coarse layers, made finer in this plan as the code arrives; each `ignore_imports` entry states its reason; dynamic imports fail `import_boundary.py` |
 
 The riskiest steps are E7 (reproducing the golden ML predictions, with pymatgen-core differing) and E10 (the hand-over
 to aiida-quantumespresso). The security of `submit.sh` in E11 comes next.
@@ -715,7 +757,7 @@ model. It runs, in order:
 4. ruff, ruff format, and strict mypy;
 5. `weights.py`, which fetches the three records once into `~/.cache/goldilocks-dft`, verified by sha256;
 6. `pytest -m "not live"`: unit, contract, physics, golden, plugin shapes, determinism and security;
-7. `import_boundary.py`, `no_shell.py`, `openapi_sync.py` and `data_provenance.py`.
+7. `import_boundary.py`, `lint-imports`, `no_shell.py`, `openapi_sync.py` and `data_provenance.py`.
 
 CI runs it on `ubuntu-latest` and `macos-latest`. Only the Linux run gates a merge; a PR whose proof names macOS shows a
 passing macOS run of its latest commit (owner's decision 11). Tests marked `live` never run in CI; the SCARF validation
@@ -749,7 +791,8 @@ for each step above, in the format of the Workbench's `AGENTS.md`.
 | OpenAPI | D8.2 | the served and the generated document equal the committed one; the coverage test finds every row item | A1, E3 |
 | Data provenance | D4.3 | every table has a `PROVENANCE.json`; each rebuild script reproduces its committed table byte for byte from cached sources | E4 |
 | SCARF profile | A-3, D11.2 | every partition, limit and module cites the dated query transcript or a documentation URL | E4e |
-| Import boundary | the Workbench plan's owner's decision 5; D4 | no `aiida`, `goldilocks_core` or `goldilocks_ml` import; a planted import fails | PR 2 |
+| Import boundary | the Workbench plan's owner's decision 5; D4 | no `aiida`, `goldilocks_core` or `goldilocks_ml` import, and no dynamic import in the package; a planted import fails | PR 2 |
+| Module contract | owner's decision 10; D10.2; D14.2 | no layer imports one above it; no cycle between subpackages; private modules stay inside their package; only `codes.registry` imports `codes.quantum_espresso`, and only the API's rankings entry imports the ranking; a planted violation of each fails | PR 2, E8, E9 |
 | **Live: SCARF validation** | D11, row 2, owner's decision 6 | about 80 structures across every task run from goldilocks-dft bundles: converged; every step complete; orderings kept; LO-TO applied where expected; memory within the estimate; wall time within the basis. Failures traced to rules are fixed before the tag | R0 |
 | **Live: the Workbench's round trip** | row 2 | the Workbench's dry run passes in its CI against the candidate wheel | R0 |
 
@@ -767,6 +810,7 @@ for each step above, in the format of the Workbench's `AGENTS.md`.
 | Ranking tolerance (D10.5) | the Workbench's D52 rule, as in owner's decision 7 | decided |
 | QE polar rule (row 15) | `epsil` for every insulator; no \|Z*\| threshold for QE | decided (owner's decision 8) |
 | QE Hubbard projectors | ortho-atomic; atomic for phonon tasks with +U | decided (owner's decision 9) |
+| Module boundaries | five layers and two protected modules, enforced by import-linter | decided (owner's decision 10) |
 | CI on macOS | runs on every PR, does not gate; the owner checks it where a proof names macOS | decided (owner's decision 11) |
 | PR size (D4.5) | small PRs of under about 800 changed lines per heading | no (D4.5) |
 | API shape (D8) | as in A1; no version prefix; `/recommendations` returns 200 `blocked`, `/tables` and `/bundles` return 422 `blocked`; `view=summary` for the Workbench's 1,200-token cap (Claude's proposal) | yes (with the Workbench) |
